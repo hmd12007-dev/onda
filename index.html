@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Primary meta (overridden per-page by usePageMeta) -->
+    <meta
+      name="description"
+      content="Onda — High-fidelity music streaming with warm obsidian aesthetics, tactile controls, and lossless discovery."
+    />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07070A" />
+
+    <!-- Open Graph defaults -->
+    <meta property="og:title" content="Onda — Feel Every Wave" />
+    <meta property="og:description" content="High-fidelity music streaming. Discover trending tracks, curated playlists, and lossless audio." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/logo.svg" />
+    <meta property="og:site_name" content="Onda" />
+
+    <!-- Twitter Card defaults -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Onda — Feel Every Wave" />
+    <meta name="twitter:description" content="High-fidelity music streaming." />
+    <meta name="twitter:image" content="/logo.svg" />
+
+    <!-- Content Security Policy
+         Permits: same-origin scripts/styles, Supabase API, Cloudinary CDN,
+         Google Fonts, and inline styles needed by Tailwind/framer-motion.
+         Tighten `script-src` once you have a nonce-based setup.         -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self' 'unsafe-inline';
+        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+        font-src 'self' https://fonts.gstatic.com;
+        img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.supabase.co;
+        media-src 'self' blob: https://res.cloudinary.com https://*.supabase.co;
+        connect-src 'self' https://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com;
+        frame-ancestors 'none';
+      "
+    />
+
+    <!-- Referrer policy: don't leak full URL to third-party assets -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!-- Permissions policy: disable unused browser features -->
+    <meta
+      http-equiv="Permissions-Policy"
+      content="camera=(), microphone=(), geolocation=(), payment=()"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>Onda — Feel Every Wave</title>
+  </head>
+  <body class="bg-surface-void text-ink-primary antialiased selection:bg-brand-emerald/30 selection:text-white">
+    <!-- Skip navigation for keyboard/screen-reader users -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[9999] focus:rounded-xl focus:bg-surface-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-primary focus:shadow-lg focus:ring-2 focus:ring-brand-mint focus:outline-none"
+    >
+      Skip to main content
+    </a>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" fill="none">
+  <defs>
+    <linearGradient id="onda-logo-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191624" />
+      <stop offset="100%" stop-color="#07070A" />
+    </linearGradient>
+    <linearGradient id="onda-logo-grad" x1="12" y1="50" x2="54" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9A44" />
+      <stop offset="50%" stop-color="#FF4D6D" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#onda-logo-bg)" stroke="url(#onda-logo-grad)" stroke-opacity="0.55" stroke-width="1.75" />
+  <circle cx="32" cy="32" r="13" stroke="url(#onda-logo-grad)" stroke-width="4.25" />
+  <circle cx="32" cy="32" r="4.5" fill="url(#onda-logo-grad)" />
+  <path d="M14 25.5C12 29.5 12 34.5 14 38.5" stroke="url(#onda-logo-grad)" stroke-width="2.75" stroke-linecap="round" opacity="0.75" />
+  <path d="M50 25.5C52 29.5 52 34.5 50 38.5" stroke="url(#onda-logo-grad)" stroke-width="2.75" stroke-linecap="round" opacity="0.75" />
+  <text x="74" y="41" fill="#FAFAFA" font-family="'Plus Jakarta Sans', Inter, system-ui, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.03em">Onda</text>
+</svg>

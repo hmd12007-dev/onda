@@ -1,0 +1,14 @@
+# robots.txt for Onda Music Streaming Platform
+
+User-agent: *
+Allow: /
+Disallow: /app/profile
+Disallow: /app/analytics
+Disallow: /auth/callback
+Disallow: /api/
+
+# Crawl delay to be respectful
+Crawl-delay: 1
+
+# Sitemap location
+Sitemap: https://onda-music.vercel.app/sitemap.xml

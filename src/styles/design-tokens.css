@@ -1,0 +1,48 @@
+/* ============================================================================
+   Onda Design System Tokens (Phase 1)
+   Warm obsidian surface hierarchy, crisp coral-amber-orchid accents, GPU-friendly glass
+   ============================================================================ */
+
+:root {
+  /* Surface Hierarchy */
+  --surface-void: #07070a;
+  --surface-base: #0d0d12;
+  --surface-elevated: #14141c;
+  --surface-card: #1a1a24;
+  --surface-hover: #222230;
+
+  /* Glassmorphism (optimized blur for smooth 60fps scrolling) */
+  --glass-bg: rgba(20, 20, 28, 0.78);
+  --glass-bg-strong: rgba(13, 13, 18, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-hover: rgba(255, 255, 255, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.04);
+
+  /* Brand & Sunset-Pulse Accents */
+  --brand-emerald: #ff4d6d;
+  --brand-mint: #ff8a65;
+  --brand-cyan: #ff9a44;
+  --brand-violet: #c084fc;
+  --brand-rose: #f43f5e;
+
+  /* Typography */
+  --ink-primary: #fafafa;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #71717a;
+
+  /* Layout Dimensions */
+  --sidebar-width: 264px;
+  --sidebar-collapsed-width: 82px;
+  --navbar-height: 68px;
+  --mobile-nav-height: 64px;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  /* Elevation */
+  --shadow-glass: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --shadow-3d: 0 22px 44px -16px rgba(0, 0, 0, 0.72);
+}
