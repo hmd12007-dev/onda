@@ -125,7 +125,7 @@ export function AuthProvider({ children }) {
 
   const signUp = useCallback(async ({ email, password, displayName, username }) => {
     const client = requireSupabase();
-    const redirectTo = `${window.location.origin}/auth/callback`;
+    const redirectTo = 'https://onda-quu3.vercel.app/auth/callback';
 
     const { data, error } = await client.auth.signUp({
       email,

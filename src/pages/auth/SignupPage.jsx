@@ -9,7 +9,7 @@ import { AuthLayout } from './AuthLayout';
 
 export function SignupPage() {
   const navigate = useNavigate();
-  const { signUp } = useAuth();
+  const { signUp, signInWithOAuth } = useAuth();
   const { toast } = useUI();
 
   const [displayName, setDisplayName] = useState('');
@@ -23,6 +23,15 @@ export function SignupPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
+    const handleOAuth = async () => {
+  setFormError('');
+
+  try {
+    await signInWithOAuth('google');
+  } catch (err) {
+    setFormError(err.message);
+  }
+};
 
     if (password.length < 6) {
       setFormError('Password must be at least 6 characters.');
@@ -85,6 +94,7 @@ export function SignupPage() {
             {formError}
           </div>
         )}
+        
 
         <Input
           label="Display Name"
@@ -130,6 +140,22 @@ export function SignupPage() {
           Create Account
         </Button>
       </form>
+      <div className="my-6 flex items-center gap-3">
+  <div className="h-px flex-1 bg-white/10" />
+  <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+    Or continue with
+  </span>
+  <div className="h-px flex-1 bg-white/10" />
+</div>
+
+<Button
+  type="button"
+  variant="secondary"
+  onClick={handleOAuth}
+  className="w-full"
+>
+  Continue with Google
+</Button>
 
       <p className="mt-6 text-center text-xs text-ink-secondary">
         Already have an account?{' '}
