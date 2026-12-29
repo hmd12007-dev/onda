@@ -13,6 +13,7 @@ import {
   Search,
   User,
 } from 'lucide-react';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { Logo } from '@/components/brand/Logo';
 import { PlaylistModal } from '@/components/music/PlaylistModal';
 import { useUI } from '@/context/UIContext';
@@ -155,10 +156,12 @@ export function Sidebar() {
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/[0.06] ring-1 ring-white/10">
                   {pl.cover_url ? (
-                    <img
+                    <OptimizedImage
                       src={pl.cover_url}
                       alt={pl.title}
                       className="h-full w-full object-cover"
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
                     />
                   ) : (
                     <ListMusic className="h-4 w-4 text-brand-cyan" />

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Pause, Play } from 'lucide-react';
 import { TiltCard } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { cn } from '@/utils/cn';
 
 export function MediaCard({
@@ -24,16 +25,13 @@ export function MediaCard({
               circular ? 'rounded-full' : 'rounded-xl'
             )}
           >
-            {imageUrl ? (
-              <img
-                src={imageUrl}
-                alt={title}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-            ) : (
-              <div className="h-full w-full bg-aurora-gradient opacity-70" />
-            )}
+            <OptimizedImage
+              src={imageUrl}
+              alt={title}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              priority={false}
+              referrerPolicy="no-referrer"
+            />
             {badge && !circular && (
               <Badge variant="outline" className="absolute left-2.5 top-2.5 bg-black/50">
                 {badge}

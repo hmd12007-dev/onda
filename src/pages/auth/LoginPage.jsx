@@ -17,6 +17,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [oauthProvider, setOauthProvider] = useState(null);
 
   const redirectTo = location.state?.from?.pathname || '/app/home';
 
@@ -43,10 +44,12 @@ export function LoginPage() {
 
   const handleOAuth = async (provider) => {
     setFormError('');
+    setOauthProvider(provider);
     try {
       await signInWithOAuth(provider);
     } catch (err) {
       setFormError(err.message);
+      setOauthProvider(null);
     }
   };
 
@@ -107,10 +110,20 @@ export function LoginPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Button variant="secondary" onClick={() => handleOAuth('google')}>
+        <Button
+          variant="secondary"
+          isLoading={oauthProvider === 'google'}
+          disabled={Boolean(oauthProvider) || submitting}
+          onClick={() => handleOAuth('google')}
+        >
           Google
         </Button>
-        <Button variant="secondary" onClick={() => handleOAuth('github')}>
+        <Button
+          variant="secondary"
+          isLoading={oauthProvider === 'github'}
+          disabled={Boolean(oauthProvider) || submitting}
+          onClick={() => handleOAuth('github')}
+        >
           GitHub
         </Button>
       </div>

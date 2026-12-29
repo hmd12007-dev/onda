@@ -10,46 +10,63 @@ export function AuthCallbackPage() {
   const navigate = useNavigate();
   const { isAuthenticated, isLoading } = useAuth();
   const [callbackError, setCallbackError] = useState('');
+  const [checkingSession, setCheckingSession] = useState(true);
 
   useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    const errorMsg =
-      searchParams.get('error_description') ||
-      hashParams.get('error_description') ||
-      searchParams.get('error') ||
-      hashParams.get('error');
+    let active = true;
 
-    if (errorMsg) {
-      setCallbackError(errorMsg);
-      return;
+    async function handleCallback() {
+      const searchParams = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+
+      const errorMsg =
+        searchParams.get('error_description') ||
+        hashParams.get('error_description') ||
+        searchParams.get('error') ||
+        hashParams.get('error');
+
+      if (errorMsg) {
+        if (active) {
+          setCallbackError(decodeURIComponent(errorMsg.replace(/\+/g, ' ')));
+          setCheckingSession(false);
+        }
+        return;
+      }
+
+      if (supabase) {
+        // Supabase client (detectSessionInUrl: true) automatically processes #access_token and ?code=.
+        // Awaiting getSession() waits for that single initialization without double-consuming the code.
+        const { error } = await supabase.auth.getSession();
+        if (error && active) {
+          setCallbackError(error.message);
+        }
+      }
+
+      if (active) {
+        setCheckingSession(false);
+      }
     }
 
-    const code = searchParams.get('code');
-    if (code && supabase) {
-      supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
-        if (error) setCallbackError(error.message);
-      });
-    }
+    handleCallback();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (callbackError || isLoading) return;
+    if (callbackError || isLoading || checkingSession) return;
+
     if (isAuthenticated) {
       navigate('/app/home', { replace: true });
       return;
     }
 
-    const hasPendingToken =
-      window.location.search.includes('code=') ||
-      window.location.hash.includes('access_token=');
+    const timer = setTimeout(() => {
+      navigate('/login', { replace: true });
+    }, 1200);
 
-    const timer = setTimeout(
-      () => navigate('/login', { replace: true }),
-      hasPendingToken ? 3000 : 500
-    );
     return () => clearTimeout(timer);
-  }, [callbackError, isAuthenticated, isLoading, navigate]);
+  }, [callbackError, checkingSession, isAuthenticated, isLoading, navigate]);
 
   if (callbackError) {
     return (

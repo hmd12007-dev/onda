@@ -3,6 +3,7 @@ import { ListMusic, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { useLibrary } from '@/context/LibraryContext';
 import { useUI } from '@/context/UIContext';
 
@@ -96,15 +97,17 @@ export function AddToPlaylistModal() {
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-card">
-                    {pl.cover_url ? (
-                      <img
-                        src={pl.cover_url}
-                        alt={pl.title}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <ListMusic className="h-4 w-4 text-brand-mint" />
-                    )}
+                  {pl.cover_url ? (
+                    <OptimizedImage
+                      src={pl.cover_url}
+                      alt={pl.title}
+                      className="h-full w-full object-cover"
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <ListMusic className="h-4 w-4 text-brand-mint" />
+                  )}
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-ink-primary">

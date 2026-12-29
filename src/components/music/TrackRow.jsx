@@ -4,6 +4,7 @@ import { usePlayer } from '@/context/PlayerContext';
 import { useLibrary } from '@/context/LibraryContext';
 import { formatDuration } from '@/utils/formatTime';
 import { cn } from '@/utils/cn';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
 
 export function TrackRow({
   track,
@@ -60,11 +61,12 @@ export function TrackRow({
           className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface-card ring-1 ring-white/10"
         >
           {track.cover_url ? (
-            <img
+            <OptimizedImage
               src={track.cover_url}
               alt={track.title}
               className="h-full w-full object-cover"
-              loading="lazy"
+              crossOrigin="anonymous"
+              referrerPolicy="no-referrer"
             />
           ) : (
             <div className="h-full w-full bg-aurora-gradient opacity-65" />

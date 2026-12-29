@@ -19,19 +19,11 @@ export function SignupPage() {
   const [formError, setFormError] = useState('');
   const [verificationSent, setVerificationSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
-    const handleOAuth = async () => {
-  setFormError('');
-
-  try {
-    await signInWithOAuth('google');
-  } catch (err) {
-    setFormError(err.message);
-  }
-};
 
     if (password.length < 6) {
       setFormError('Password must be at least 6 characters.');
@@ -58,6 +50,17 @@ export function SignupPage() {
       setFormError(err.message);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleOAuth = async () => {
+    setFormError('');
+    setOauthLoading(true);
+    try {
+      await signInWithOAuth('google');
+    } catch (err) {
+      setFormError(err.message);
+      setOauthLoading(false);
     }
   };
 
@@ -151,6 +154,8 @@ export function SignupPage() {
 <Button
   type="button"
   variant="secondary"
+  isLoading={oauthLoading}
+  disabled={oauthLoading || submitting}
   onClick={handleOAuth}
   className="w-full"
 >

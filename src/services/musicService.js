@@ -4,6 +4,7 @@ import {
   FALLBACK_ALBUMS,
   FALLBACK_ARTISTS,
   resolveFallbackTracks,
+  sanitizeCoverUrl,
 } from '@/data/catalogFallback';
 import { normalizeError } from '@/utils/errors';
 
@@ -11,12 +12,58 @@ function mapDbTrack(row) {
   return {
     ...row,
     album_title: row.albums?.title || row.album_title || 'Single',
-    cover_url: row.cover_url || row.albums?.cover_url || '',
+    cover_url: sanitizeCoverUrl(
+      row.cover_url || row.albums?.cover_url || '',
+      row.id || row.title
+    ),
     audio_url: getOptimizedAudioUrl(row.audio_url),
   };
 }
 
+function mergeUniqueByKey(primary = [], secondary = [], keyFn) {
+  const seen = new Set();
+  const merged = [];
+  for (const item of [...primary, ...secondary]) {
+    const key = keyFn(item);
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
+const trackKey = (t) => `${(t.title || '').toLowerCase()}::${(t.artist_name || '').toLowerCase()}`;
+
+async function searchItunesSongs(query, limit = 12) {
+  try {
+    const res = await fetch(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&country=IN&limit=${limit}`
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data.results || [])
+      .filter((r) => r.previewUrl)
+      .map((r) => ({
+        id: `itunes-${r.trackId}`,
+        title: r.trackName,
+        artist_name: r.artistName,
+        album_title: r.collectionName || 'Single',
+        genre: r.primaryGenreName || 'Bollywood',
+        duration_seconds: Math.round((r.trackTimeMillis || 210000) / 1000),
+        cover_url: (r.artworkUrl100 || '').replace('100x100bb', '600x600bb'),
+        audio_url: r.previewUrl,
+        play_count: 500000,
+        audio_quality: 'iTunes Preview',
+        created_at: r.releaseDate || new Date().toISOString(),
+      }));
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchAllTracks({ limit = 40 } = {}) {
+  const curated = resolveFallbackTracks();
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -26,16 +73,19 @@ export async function fetchAllTracks({ limit = 40 } = {}) {
         .limit(limit);
 
       if (!error && data && data.length > 0) {
-        return data.map(mapDbTrack);
+        return mergeUniqueByKey(data.map(mapDbTrack), curated, trackKey).slice(0, limit);
       }
     } catch (err) {
       console.warn('Falling back to local catalog tracks:', err);
     }
   }
-  return resolveFallbackTracks().slice(0, limit);
+  return curated.slice(0, limit);
 }
 
 export async function fetchTrendingTracks(limit = 8) {
+  const curated = [...resolveFallbackTracks()].sort(
+    (a, b) => (b.play_count || 0) - (a.play_count || 0)
+  );
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -45,19 +95,22 @@ export async function fetchTrendingTracks(limit = 8) {
         .limit(limit);
 
       if (!error && data && data.length > 0) {
-        return data.map(mapDbTrack);
+        return mergeUniqueByKey(curated, data.map(mapDbTrack), trackKey)
+          .sort((a, b) => (b.play_count || 0) - (a.play_count || 0))
+          .slice(0, limit);
       }
     } catch (err) {
       console.warn('Trending query fallback:', err);
     }
   }
 
-  return [...resolveFallbackTracks()]
-    .sort((a, b) => (b.play_count || 0) - (a.play_count || 0))
-    .slice(0, limit);
+  return curated.slice(0, limit);
 }
 
 export async function fetchNewReleases(limit = 8) {
+  const curated = [...resolveFallbackTracks()].sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+  );
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase
@@ -67,16 +120,16 @@ export async function fetchNewReleases(limit = 8) {
         .limit(limit);
 
       if (!error && data && data.length > 0) {
-        return data.map(mapDbTrack);
+        return mergeUniqueByKey(data.map(mapDbTrack), curated, trackKey)
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+          .slice(0, limit);
       }
     } catch (err) {
       console.warn('New releases query fallback:', err);
     }
   }
 
-  return [...resolveFallbackTracks()]
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-    .slice(0, limit);
+  return curated.slice(0, limit);
 }
 
 export async function fetchRecommendations({ favoriteGenres = [], excludeIds = [], limit = 6 } = {}) {
@@ -138,7 +191,13 @@ export async function fetchArtists() {
         .select('*')
         .order('name', { ascending: true });
 
-      if (!error && data && data.length > 0) return data;
+      if (!error && data && data.length > 0) {
+        const dbArtists = data.map((a) => ({
+          ...a,
+          image_url: sanitizeCoverUrl(a.image_url, a.id || a.name),
+        }));
+        return mergeUniqueByKey(FALLBACK_ARTISTS, dbArtists, (a) => (a.name || '').toLowerCase());
+      }
     } catch (err) {
       console.warn('Artists fallback:', err);
     }
@@ -197,10 +256,12 @@ export async function fetchAlbums() {
         .order('release_year', { ascending: false });
 
       if (!error && data && data.length > 0) {
-        return data.map((al) => ({
+        const dbAlbums = data.map((al) => ({
           ...al,
           artist_name: al.artists?.name || 'Various Artists',
+          cover_url: sanitizeCoverUrl(al.cover_url, al.id || al.title),
         }));
+        return mergeUniqueByKey(FALLBACK_ALBUMS, dbAlbums, (a) => (a.title || '').toLowerCase());
       }
     } catch (err) {
       console.warn('Albums fallback:', err);
@@ -302,13 +363,16 @@ export async function searchCatalog(rawQuery) {
   }
 
   const q = query.toLowerCase();
+  const localTracks = resolveFallbackTracks().filter(
+    (t) =>
+      t.title.toLowerCase().includes(q) ||
+      t.artist_name.toLowerCase().includes(q) ||
+      (t.genre || '').toLowerCase().includes(q)
+  );
+  const itunesTracks = await searchItunesSongs(query, 12);
+
   return {
-    tracks: resolveFallbackTracks().filter(
-      (t) =>
-        t.title.toLowerCase().includes(q) ||
-        t.artist_name.toLowerCase().includes(q) ||
-        (t.genre || '').toLowerCase().includes(q)
-    ),
+    tracks: mergeUniqueByKey(localTracks, itunesTracks, trackKey),
     artists: FALLBACK_ARTISTS.filter(
       (a) =>
         a.name.toLowerCase().includes(q) ||

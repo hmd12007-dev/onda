@@ -36,10 +36,9 @@
         script-src 'self' 'unsafe-inline';
         style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
         font-src 'self' https://fonts.gstatic.com;
-        img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.supabase.co;
-        media-src 'self' blob: https://res.cloudinary.com https://*.supabase.co;
-        connect-src 'self' https://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com;
-        frame-ancestors 'none';
+        img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.supabase.co https://*.mzstatic.com https://i.scdn.co https://*.spotifycdn.com https://*.googleusercontent.com;
+        media-src 'self' data: blob: https://res.cloudinary.com https://*.supabase.co https://*.itunes.apple.com;
+        connect-src 'self' https://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com https://itunes.apple.com;
       "
     />
 

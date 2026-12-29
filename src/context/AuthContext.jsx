@@ -40,8 +40,12 @@ export function AuthProvider({ children }) {
         display_name:
           authUser.user_metadata?.display_name ||
           authUser.user_metadata?.full_name ||
+          authUser.user_metadata?.name ||
           emailPrefix,
-        avatar_url: authUser.user_metadata?.avatar_url || '',
+        avatar_url:
+          authUser.user_metadata?.avatar_url ||
+          authUser.user_metadata?.picture ||
+          '',
         bio: '',
         favorite_genres: [],
       };
@@ -156,6 +160,9 @@ export function AuthProvider({ children }) {
       provider,
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
+        ...(provider === 'google'
+          ? { queryParams: { access_type: 'offline', prompt: 'select_account' } }
+          : {}),
       },
     });
     if (error) throw new Error(normalizeError(error));

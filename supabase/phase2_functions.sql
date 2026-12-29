@@ -45,7 +45,7 @@ on conflict (id) do nothing;
 
 insert into public.albums (id, artist_id, title, cover_url, release_year, genre)
 values
-  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111101', 'Nocturne Telemetry', 'https://images.unsplash.com/photo-1614613535768-55872d95e584?auto=format&fit=crop&w=600&q=80', 2026, 'Electronic'),
+  ('22222222-2222-2222-2222-222222222201', '11111111-1111-1111-1111-111111111101', 'Nocturne Telemetry', 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/10/01/bb/1001bb92-f99f-824b-f71a-3c3f26343c8b/8909024128214.png/600x600bb.jpg', 2026, 'Electronic'),
   ('22222222-2222-2222-2222-222222222202', '11111111-1111-1111-1111-111111111102', 'Subzero Bloom', 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80', 2026, 'Synthwave'),
   ('22222222-2222-2222-2222-222222222203', '11111111-1111-1111-1111-111111111103', 'Onda Archive', 'https://images.unsplash.com/photo-1557672172-298e090bd0f1?auto=format&fit=crop&w=600&q=80', 2025, 'Ambient')
 on conflict (id) do nothing;

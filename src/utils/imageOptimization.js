@@ -25,16 +25,20 @@ export function generateSrcSet(imageUrl, widths = [320, 640, 960, 1280, 1920]) {
       .join(', ');
   }
   
-  // If it's Unsplash, use their params
+  // If it's Unsplash, return clean URL params without duplicating existing width/quality
   if (imageUrl.includes('images.unsplash.com')) {
-    return widths
-      .map((w) => {
-        const url = imageUrl.includes('?')
-          ? `${imageUrl}&w=${w}&q=80`
-          : `${imageUrl}?w=${w}&q=80`;
-        return `${url} ${w}w`;
-      })
-      .join(', ');
+    try {
+      return widths
+        .map((w) => {
+          const parsed = new URL(imageUrl);
+          parsed.searchParams.set('w', String(w));
+          parsed.searchParams.set('q', '80');
+          return `${parsed.toString()} ${w}w`;
+        })
+        .join(', ');
+    } catch {
+      return '';
+    }
   }
   
   // For other URLs, return as-is

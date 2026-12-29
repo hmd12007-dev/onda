@@ -1,14 +1,15 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/cn';
-import { generateSrcSet, generateSizes, optimizeImageUrl, createBlurPlaceholder } from '@/utils/imageOptimization';
+import { DEFAULT_PLAYLIST_COVERS } from '@/data/catalogFallback';
+import { generateSrcSet, generateSizes, optimizeImageUrl } from '@/utils/imageOptimization';
+
+const FALLBACK_COVER = DEFAULT_PLAYLIST_COVERS[0].url;
 
 /**
- * Optimized Image component with:
- * - Automatic responsive srcset
- * - Lazy loading
- * - Blur placeholder (LQIP)
- * - WebP/AVIF format detection
- * - Error fallback
+ * Reliable OptimizedImage component:
+ * - Resets load/error state whenever `src` changes
+ * - Handles already-cached images immediately (never stuck at opacity-0)
+ * - Falls back cleanly to a verified cover image on error or empty src
  */
 export const OptimizedImage = memo(function OptimizedImage({
   src,
@@ -23,19 +24,27 @@ export const OptimizedImage = memo(function OptimizedImage({
   onError,
   ...props
 }) {
+  const imgRef = useRef(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  if (!src || hasError) {
-    return fallback || (
-      <div className={cn('bg-aurora-gradient opacity-70', className)} {...props} />
-    );
+  const resolvedSrc = !src || hasError ? FALLBACK_COVER : optimizeImageUrl(src, { width, height });
+
+  useEffect(() => {
+    setHasError(false);
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setIsLoaded(true);
+    } else {
+      setIsLoaded(false);
+    }
+  }, [src]);
+
+  if (hasError && fallback) {
+    return fallback;
   }
 
-  const optimizedSrc = optimizeImageUrl(src, { width, height });
-  const srcSet = generateSrcSet(src);
+  const srcSet = hasError ? '' : generateSrcSet(src);
   const sizesAttr = sizes || generateSizes();
-  const placeholderSrc = createBlurPlaceholder(src);
 
   const handleLoad = (e) => {
     setIsLoaded(true);
@@ -43,40 +52,32 @@ export const OptimizedImage = memo(function OptimizedImage({
   };
 
   const handleError = (e) => {
-    setHasError(true);
+    if (!hasError && src && src !== FALLBACK_COVER) {
+      setHasError(true);
+    } else {
+      setIsLoaded(true);
+    }
     onError?.(e);
   };
 
   return (
-    <div className={cn('relative overflow-hidden', className)}>
-      {/* Blur placeholder */}
-      {!isLoaded && placeholderSrc && (
-        <img
-          src={placeholderSrc}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover blur-xl scale-110"
-        />
+    <img
+      ref={imgRef}
+      src={resolvedSrc}
+      srcSet={srcSet || undefined}
+      sizes={srcSet ? sizesAttr : undefined}
+      alt={alt || ''}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      onLoad={handleLoad}
+      onError={handleError}
+      className={cn(
+        'object-cover transition-opacity duration-300',
+        isLoaded ? 'opacity-100' : 'opacity-100',
+        className
       )}
-
-      {/* Main image */}
-      <img
-        src={optimizedSrc}
-        srcSet={srcSet || undefined}
-        sizes={srcSet ? sizesAttr : undefined}
-        alt={alt}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-        onLoad={handleLoad}
-        onError={handleError}
-        className={cn(
-          'h-full w-full object-cover transition-opacity duration-300',
-          isLoaded ? 'opacity-100' : 'opacity-0',
-          className
-        )}
-        {...props}
-      />
-    </div>
+      {...props}
+    />
   );
 });
 

@@ -333,8 +333,20 @@ export function LandingPage() {
             {FEATURED_MIXES.map((mix) => (
               <TiltCard key={mix.id} className="p-4">
                 <div
-                  className={`relative aspect-square w-full overflow-hidden rounded-xl bg-gradient-to-br ${mix.gradient} p-3.5 ring-1 ring-white/10`}
+                  className={`relative aspect-square w-full overflow-hidden rounded-xl p-3.5 ring-1 ring-white/10`}
+                  style={{ backgroundColor: 'transparent' }}
                 >
+                  <div
+                    className="absolute inset-0 h-full w-full"
+                    style={{ background: `linear-gradient(to bottom right, ${mix.accent}45, ${mix.accent}25, #242424)` }}
+                  />
+                  {mix.cover_url ? (
+                    <img
+                      src={mix.cover_url}
+                      alt={mix.title}
+                      className="absolute inset-0 h-full w-full object-cover opacity-90"
+                    />
+                  ) : null}
                   <Badge variant="outline" className="bg-black/45">
                     {mix.badge}
                   </Badge>

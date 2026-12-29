@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { GlassCard } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
 import { Skeleton, TrackRowSkeleton } from '@/components/ui/Skeleton';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { PlaylistModal } from '@/components/music/PlaylistModal';
 import { TrackRow } from '@/components/music/TrackRow';
 import { useAuth } from '@/context/AuthContext';
@@ -120,15 +121,12 @@ export function PlaylistPage() {
       <GlassCard className="aurora-border-glow p-5 sm:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end">
           <div className="flex h-40 w-40 sm:h-48 sm:w-48 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface-card shadow-2xl ring-1 ring-white/15">
-            {playlist.cover_url ? (
-              <img
-                src={playlist.cover_url}
-                alt={playlist.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <ListMusic className="h-14 w-14 text-brand-mint" />
-            )}
+            <OptimizedImage
+              src={playlist.cover_url}
+              alt={playlist.title}
+              className="h-full w-full object-cover"
+              referrerPolicy="no-referrer"
+            />
           </div>
 
           <div className="flex-1 space-y-3">

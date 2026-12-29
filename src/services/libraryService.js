@@ -1,6 +1,14 @@
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { resolveFallbackTracks } from '@/data/catalogFallback';
+import { getPlaylistCover, resolveFallbackTracks, sanitizeCoverUrl } from '@/data/catalogFallback';
 import { normalizeError } from '@/utils/errors';
+
+function withCoverFallback(playlist, index = 0) {
+  if (!playlist) return playlist;
+  return {
+    ...playlist,
+    cover_url: getPlaylistCover(playlist, index),
+  };
+}
 
 const LIKES_KEY = (userId) => `onda_likes_${userId || 'guest'}`;
 const PLAYLISTS_KEY = (userId) => `onda_playlists_${userId || 'guest'}`;
@@ -68,7 +76,7 @@ export async function fetchLikedTracks(userId) {
             ...data.map((row) => ({
               ...row,
               album_title: row.albums?.title || 'Single',
-              cover_url: row.cover_url || row.albums?.cover_url || '',
+              cover_url: sanitizeCoverUrl(row.cover_url || row.albums?.cover_url || '', row.id || row.title),
             }))
           );
         }
@@ -134,7 +142,7 @@ export async function fetchRecentlyPlayed(userId, limit = 10) {
             unique.push({
               ...row.tracks,
               album_title: row.tracks.albums?.title || 'Single',
-              cover_url: row.tracks.cover_url || row.tracks.albums?.cover_url || '',
+              cover_url: sanitizeCoverUrl(row.tracks.cover_url || row.tracks.albums?.cover_url || '', row.tracks.id || row.tracks.title),
             });
           }
           if (unique.length >= limit) break;
@@ -164,16 +172,21 @@ export async function fetchUserPlaylists(userId) {
         .order('updated_at', { ascending: false });
 
       if (!error && data) {
-        return data.map((p) => ({
-          ...p,
-          trackIds: (p.playlist_tracks || []).map((pt) => pt.track_id),
-        }));
+        return data.map((p, idx) =>
+          withCoverFallback(
+            {
+              ...p,
+              trackIds: (p.playlist_tracks || []).map((pt) => pt.track_id),
+            },
+            idx
+          )
+        );
       }
     } catch (err) {
       console.warn('Playlists fetch fallback:', err);
     }
   }
-  return localPlaylists;
+  return localPlaylists.map((p, idx) => withCoverFallback(p, idx));
 }
 
 export async function fetchPlaylistById(playlistId, userId) {
@@ -206,7 +219,7 @@ export async function fetchPlaylistById(playlistId, userId) {
             cover_url: t.cover_url || t.albums?.cover_url || '',
           }));
 
-        return { playlist, tracks };
+        return { playlist: withCoverFallback(playlist, 0), tracks };
       }
     } catch (err) {
       console.warn('Playlist detail fallback:', err);
@@ -218,7 +231,7 @@ export async function fetchPlaylistById(playlistId, userId) {
     .map((id) => fallbackMap.get(id))
     .filter(Boolean);
 
-  return { playlist: localMatch, tracks };
+  return { playlist: withCoverFallback(localMatch, 0), tracks };
 }
 
 export async function createPlaylist({
@@ -229,6 +242,7 @@ export async function createPlaylist({
   isPublic = true,
 }) {
   if (!title?.trim()) throw new Error('Playlist title is required.');
+  const resolvedCover = coverUrl || getPlaylistCover({ title: title.trim() }, 0);
 
   if (isSupabaseConfigured && supabase && ownerId) {
     const { data, error } = await supabase
@@ -237,7 +251,7 @@ export async function createPlaylist({
         owner_id: ownerId,
         title: title.trim(),
         description: description.trim(),
-        cover_url: coverUrl,
+        cover_url: resolvedCover,
         is_public: isPublic,
       })
       .select()
@@ -253,7 +267,7 @@ export async function createPlaylist({
     owner_id: ownerId || 'guest',
     title: title.trim(),
     description: description.trim(),
-    cover_url: coverUrl,
+    cover_url: resolvedCover,
     is_public: isPublic,
     trackIds: [],
     created_at: new Date().toISOString(),

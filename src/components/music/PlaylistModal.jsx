@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { useUI } from '@/context/UIContext';
+import { DEFAULT_PLAYLIST_COVERS } from '@/data/catalogFallback';
 import { uploadImageToCloudinary } from '@/lib/cloudinary';
+import { cn } from '@/utils/cn';
 
 export function PlaylistModal({
   isOpen,
@@ -111,10 +113,40 @@ export function PlaylistModal({
 
           <div className="flex-1 text-xs text-ink-secondary space-y-1">
             <p className="font-semibold text-ink-primary">Playlist Cover Art</p>
-            <p>Uploaded securely via Cloudinary (JPG, PNG, WebP up to 5MB).</p>
+            <p>Upload via Cloudinary (max 5MB) or pick a cover below.</p>
             {uploadingCover && (
               <p className="font-medium text-brand-mint">Uploading {progress}%...</p>
             )}
+          </div>
+        </div>
+
+        {/* Quick-Pick Curated Playlist Covers */}
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            Quick-Pick Covers
+          </p>
+          <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {DEFAULT_PLAYLIST_COVERS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setCoverUrl(preset.url)}
+                title={preset.label}
+                className={cn(
+                  'h-12 w-12 shrink-0 overflow-hidden rounded-xl ring-2 transition-transform hover:scale-105',
+                  coverUrl === preset.url
+                    ? 'ring-brand-emerald'
+                    : 'ring-white/10 hover:ring-white/30'
+                )}
+              >
+                <img
+                  src={preset.url}
+                  alt={preset.label}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+              </button>
+            ))}
           </div>
         </div>
 

@@ -26,7 +26,7 @@ export function ToastContainer() {
       aria-live="polite"
       aria-atomic="false"
       role="status"
-      className="pointer-events-none fixed bottom-20 right-4 z-[60] flex w-full max-w-sm flex-col gap-2.5 sm:bottom-6 sm:right-6"
+      className="pointer-events-none fixed bottom-24 right-4 z-[60] flex w-full max-w-sm flex-col gap-2.5 sm:bottom-6 sm:right-6"
     >
       <AnimatePresence>
         {toasts.map((item) => {

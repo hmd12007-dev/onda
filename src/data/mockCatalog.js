@@ -13,6 +13,8 @@ export const FEATURED_MIXES = [
     gradient: 'from-rose-500/45 via-amber-500/25 to-zinc-900',
     accent: '#FF4D6D',
     badge: 'Lossless Mix',
+    cover_url:
+      'https://image-cdn-ak.spotifycdn.com/image/ab67706c0000d72cc6567ac6fe1cb8b9ad541b52',
   },
   {
     id: 'mix-velvet-pulse',
@@ -23,6 +25,8 @@ export const FEATURED_MIXES = [
     gradient: 'from-purple-500/45 via-rose-500/25 to-zinc-900',
     accent: '#C084FC',
     badge: 'Spatial 3D',
+    cover_url:
+      'https://i.scdn.co/image/ab6761610000e5ebadfb0b2df04b77e43b5f7375',
   },
   {
     id: 'mix-golden-hour',
@@ -33,6 +37,8 @@ export const FEATURED_MIXES = [
     gradient: 'from-amber-500/45 via-orange-500/25 to-zinc-900',
     accent: '#FF9A44',
     badge: '24-Bit Hi-Fi',
+    cover_url:
+      'https://i.scdn.co/image/ab67616d00001e022025db071cd9dd7e8023e01e',
   },
   {
     id: 'mix-crimson-club',
@@ -43,6 +49,8 @@ export const FEATURED_MIXES = [
     gradient: 'from-pink-500/40 via-violet-500/25 to-zinc-900',
     accent: '#F43F5E',
     badge: 'Curated',
+    cover_url:
+      'https://i.scdn.co/image/ab67616d00001e02379298ceb1e3c8e52048eeba',
   },
 ];
 

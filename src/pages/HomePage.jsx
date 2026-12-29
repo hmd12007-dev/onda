@@ -6,6 +6,7 @@ import { GlassCard } from '@/components/ui/Card';
 import { CardSkeleton, TrackRowSkeleton } from '@/components/ui/Skeleton';
 import { MediaCard } from '@/components/music/MediaCard';
 import { TrackRow } from '@/components/music/TrackRow';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { useAuth } from '@/context/AuthContext';
 import { usePlayer } from '@/context/PlayerContext';
 import { useLibrary } from '@/context/LibraryContext';
@@ -157,10 +158,12 @@ export function HomePage() {
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <img
+                    <OptimizedImage
                       src={track.cover_url}
                       alt={track.title}
                       className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
                     />
                     <div className="min-w-0">
                       <p className="truncate font-display text-sm font-bold text-ink-primary">

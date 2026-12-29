@@ -59,9 +59,20 @@ export function PlayerProvider({ children }) {
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);
     const onError = () => {
+      const code = audio.error?.code;
+      const reason =
+        code === 1
+          ? 'Playback aborted.'
+          : code === 2
+            ? 'Network error while loading audio.'
+            : code === 3
+              ? 'Audio decoding failed.'
+              : code === 4
+                ? 'Audio format not supported by this browser.'
+                : 'Could not load this audio stream.';
       setIsBuffering(false);
       setIsPlaying(false);
-      toast.error('Playback error', 'Could not load this audio stream.');
+      toast.error('Playback error', reason);
     };
 
     audio.addEventListener('timeupdate', onTimeUpdate);
@@ -101,10 +112,16 @@ export function PlayerProvider({ children }) {
       setCurrentTime(0);
       setDuration(track.duration_seconds || 0);
 
+      if (!track.audio_url) {
+        setIsBuffering(false);
+        setIsPlaying(false);
+        toast.error('No audio source', `${track.title} has no stream URL.`);
+        return;
+      }
+
       if (audio.src !== track.audio_url) {
         setIsBuffering(true);
         audio.src = track.audio_url;
-        audio.load();
       }
 
       if (autoPlay) {
@@ -114,8 +131,11 @@ export function PlayerProvider({ children }) {
           window.dispatchEvent(new CustomEvent('onda:track-played'));
         } catch (err) {
           setIsBuffering(false);
-          if (err.name !== 'AbortError') {
+          if (err.name === 'NotAllowedError') {
+            toast.info('Tap Play again', 'Browser blocked autoplay until you interact.');
+          } else if (err.name !== 'AbortError') {
             console.warn('Audio play interrupted:', err);
+            toast.error('Playback failed', err.message || 'Could not start playback.');
           }
         }
       }
