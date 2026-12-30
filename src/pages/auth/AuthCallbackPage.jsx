@@ -10,7 +10,6 @@ export function AuthCallbackPage() {
   const navigate = useNavigate();
   const { isAuthenticated, isLoading } = useAuth();
   const [callbackError, setCallbackError] = useState('');
-  const [checkingSession, setCheckingSession] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -26,24 +25,57 @@ export function AuthCallbackPage() {
         hashParams.get('error');
 
       if (errorMsg) {
-        if (active) {
-          setCallbackError(decodeURIComponent(errorMsg.replace(/\+/g, ' ')));
-          setCheckingSession(false);
+        if (active) setCallbackError(errorMsg);
+        return;
+      }
+
+      // Check if session already detected by detectSessionInUrl
+      if (supabase && active) {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+          if (active) navigate('/app/home', { replace: true });
+          return;
+        }
+      }
+
+      // Implicit flow: access_token in hash fragment
+      const accessToken = hashParams.get('access_token');
+      if (accessToken && supabase && active) {
+        const { error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: hashParams.get('refresh_token') || '',
+        });
+        if (error) {
+          console.error('setSession error:', error);
+          if (active) setCallbackError(error.message);
+        } else if (active) {
+          navigate('/app/home', { replace: true });
         }
         return;
       }
 
-      if (supabase) {
-        // Supabase client (detectSessionInUrl: true) automatically processes #access_token and ?code=.
-        // Awaiting getSession() waits for that single initialization without double-consuming the code.
-        const { error } = await supabase.auth.getSession();
-        if (error && active) {
-          setCallbackError(error.message);
+      // Auth code flow: code in search params
+      const code = searchParams.get('code');
+      if (code && supabase && active) {
+        try {
+          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) {
+            console.error('exchangeCodeForSession error:', error);
+            // If code already consumed (detectSessionInUrl handled it), check session again
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+              if (active) navigate('/app/home', { replace: true });
+            } else {
+              if (active) setCallbackError(error.message);
+            }
+          } else {
+            if (active) navigate('/app/home', { replace: true });
+          }
+        } catch (err) {
+          console.error('exchangeCodeForSession exception:', err);
+          if (active) setCallbackError(err.message || 'Authentication failed');
         }
-      }
-
-      if (active) {
-        setCheckingSession(false);
+        return;
       }
     }
 
@@ -54,19 +86,12 @@ export function AuthCallbackPage() {
   }, []);
 
   useEffect(() => {
-    if (callbackError || isLoading || checkingSession) return;
-
+    if (callbackError || isLoading) return;
     if (isAuthenticated) {
       navigate('/app/home', { replace: true });
       return;
     }
-
-    const timer = setTimeout(() => {
-      navigate('/login', { replace: true });
-    }, 1200);
-
-    return () => clearTimeout(timer);
-  }, [callbackError, checkingSession, isAuthenticated, isLoading, navigate]);
+  }, [callbackError, isAuthenticated, isLoading, navigate]);
 
   if (callbackError) {
     return (
